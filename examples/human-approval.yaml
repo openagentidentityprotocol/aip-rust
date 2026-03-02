@@ -1,0 +1,29 @@
+apiVersion: aip.dev/v1alpha1
+kind: AgentPolicy
+metadata:
+  name: human-approval-policy
+
+spec:
+  mode: enforce
+
+  tools:
+    - name: read_file
+      action: allow
+
+    - name: write_file
+      action: ask # Pause and prompt the user before writing
+
+    - name: delete_file
+      action: ask # Pause and prompt the user before deleting
+
+    - name: execute_command
+      action: ask
+      rate_limit:
+        max_calls: 5
+        window_seconds: 60
+
+  dlp:
+    enabled: true
+    patterns:
+      - name: aws-key
+        pattern: "AKIA[0-9A-Z]{16}"

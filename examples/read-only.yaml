@@ -1,0 +1,57 @@
+# read-only.yaml - Allow only read operations, block all writes
+apiVersion: aip.dev/v1alpha1
+kind: AgentPolicy
+metadata:
+  name: read-only-policy
+
+spec:
+  mode: enforce
+
+  # Method-level access control
+  # Deny dangerous MCP methods entirely
+  methods:
+    allow:
+      - tools/call
+      - tools/list
+      - resources/list
+      - initialize
+      - notifications/initialized
+    deny: []
+
+  tools:
+    # Read operations - allowed
+    - name: read_file
+      action: allow
+      args:
+        - name: path
+          pattern: "^/(?!etc/|root/|proc/)[\\w/\\-\\.]+$"
+          description: "Allow reads outside system directories"
+
+    - name: list_directory
+      action: allow
+      args:
+        - name: path
+          pattern: "^/(?!etc/|root/|proc/)[\\w/\\-\\.]+$"
+
+    - name: search_files
+      action: allow
+
+    # Write operations - denied
+    - name: write_file
+      action: deny
+
+    - name: delete_file
+      action: deny
+
+    - name: execute_command
+      action: deny
+
+  dlp:
+    enabled: true
+    patterns:
+      - name: aws-key
+        pattern: "AKIA[0-9A-Z]{16}"
+        replacement: "[REDACTED:AWS-KEY]"
+      - name: generic-secret
+        pattern: "(?i)(secret|password|token|api.?key)\\s*[=:]\\s*[\"']?[\\w\\-/+]{8,}[\"']?"
+        replacement: "[REDACTED:SECRET]"

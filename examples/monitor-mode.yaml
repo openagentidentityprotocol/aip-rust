@@ -1,0 +1,26 @@
+# monitor-mode.yaml - Log all violations but allow everything through.
+# Use this to audit an agent before switching to enforce mode.
+apiVersion: aip.dev/v1alpha1
+kind: AgentPolicy
+metadata:
+  name: monitor-mode-policy
+
+spec:
+  mode: monitor
+
+  tools:
+    - name: read_file
+      action: allow
+    - name: write_file
+      action: allow
+    - name: execute_command
+      action: allow
+    - name: delete_file
+      action: deny # Will be logged as violation but not blocked
+
+  dlp:
+    enabled: true
+    filter_stderr: true
+    patterns:
+      - name: aws-key
+        pattern: "AKIA[0-9A-Z]{16}"
